@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Simulador Cívico: Indagación Social y Verificación en Redes</title>
+<meta name="claude:search" content="Simulador interactivo de tres dilemas cívicos para estudiantes adultos de CENS en Ciencias Sociales: noticias falsas sobre el padrón electoral, un conflicto socio-ambiental local y la memoria histórica comunitaria. Da retroalimentación formativa inmediata sin notas y cierra con un tablero de desempeño. Parecido a un quiz de decisiones o una simulación de aula.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{--bg:#f2f4f0;--card:#fff;--ink:#1c2430;--mute:#52606d;--blue:#1f4e79;--brown:#7a5230;--green:#2e6b4f;--okbg:#e4f1e9;--hintbg:#f6ecdd;--line:#cfd6cc;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a1f;--card:#1d252c;--ink:#e8edf0;--mute:#a7b3bd;--blue:#7fb2e0;--brown:#d2a77a;--green:#7fc9a2;--okbg:#1b3328;--hintbg:#3a2e1f;--line:#34404a}}
+:root[data-theme="dark"]{--bg:#141a1f;--card:#1d252c;--ink:#e8edf0;--mute:#a7b3bd;--blue:#7fb2e0;--brown:#d2a77a;--green:#7fc9a2;--okbg:#1b3328;--hintbg:#3a2e1f;--line:#34404a;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 19px/1.55 "Atkinson Hyperlegible",Verdana,Arial,sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 18px 56px}
+h1{font-size:2rem;line-height:1.2;margin:0 0 14px;color:var(--blue)}
+h2{font-size:1.4rem;line-height:1.3;margin:0 0 10px;color:var(--brown)}
+p{margin:0 0 14px;max-width:62ch}
+.card{background:var(--card);border:1px solid var(--line);border-left:8px solid var(--blue);border-radius:6px;padding:22px 20px;margin-bottom:18px}
+.msg{background:var(--bg);border:1px dashed var(--mute);border-radius:6px;padding:14px 16px;margin:0 0 16px;font-style:italic}
+.bar{display:flex;gap:6px;margin-bottom:16px}
+.bar span{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.bar .on{background:var(--green)}
+.opt{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--blue);border-radius:6px;padding:14px 16px;margin:0 0 12px;cursor:pointer}
+.opt:hover:not(:disabled){background:var(--bg)}
+.opt:focus-visible,.btn:focus-visible{outline:4px solid var(--brown);outline-offset:2px}
+.opt:disabled{cursor:default}
+.opt.bad{border-color:var(--brown);opacity:.75}
+.opt.good{border-color:var(--green);background:var(--okbg)}
+.fb{border-radius:6px;padding:16px 18px;margin:6px 0 16px}
+.fb.hint{background:var(--hintbg);border-left:8px solid var(--brown)}
+.fb.ok{background:var(--okbg);border-left:8px solid var(--green)}
+.fb b{display:block;margin-bottom:4px}
+.btn{font:700 1.05rem "Atkinson Hyperlegible",Verdana,Arial,sans-serif;background:var(--blue);color:#fff;border:0;border-radius:6px;padding:14px 26px;cursor:pointer}
+:root:not([data-theme="light"]) .btn{color:#10202e}
+.btn.alt{background:var(--green)}
+ul{padding-left:1.2em;margin:0 0 14px}
+li{margin-bottom:8px;max-width:62ch}
+.res{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:10px 0}
+.res:last-of-type{border-bottom:0}
+small{color:var(--mute)}
+@media (prefers-reduced-motion:no-preference){.fb{animation:in .25s ease-out}@keyframes in{from{opacity:0}to{opacity:1}}}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<script>
+var CASES=[
+{t:"Caso 1: Un mensaje sobre el padrón electoral",
+ctx:"Un domingo recibís en el grupo de WhatsApp de tu barrio este mensaje reenviado muchas veces:",
+msg:"«URGENTE: si no actualizás tu domicilio en este link antes del viernes, te sacan del padrón y no podés votar. Pasalo a todos tus contactos.»",
+q:"¿Qué decisión tomás?",
+o:[
+["Lo reenvío a mis familiares y vecinos, por si es cierto.","Reenviar sin verificar puede esparcir desinformación, aunque lo hagas con buena intención. Fijate en las señales de alarma: urgencia, un plazo cercano y el pedido de difundirlo. Probá con otra opción."],
+["Entro al link y cargo mis datos para asegurarme.","Cuidado: un link desconocido puede pedir datos personales con otros fines. Antes de ingresar información, conviene saber quién lo emite. ¿Dónde podrías encontrar la fuente original? Intentá de nuevo."],
+["No lo difundo y consulto mi situación en el sitio oficial de la Justicia Nacional Electoral o en la junta electoral.","Contrastar con la fuente oficial es la decisión más sólida. Los organismos electorales publican los plazos y los trámites reales, y nadie queda fuera del padrón por no completar un link recibido por mensaje. Además, avisar al grupo que el mensaje es dudoso ayuda a cuidar a la comunidad."]],
+ok:2,
+rec:"Practicá la verificación de cadenas: quién emite el mensaje, qué fecha tiene y si un organismo oficial lo confirma."},
+{t:"Caso 2: Un conflicto socio-ambiental en tu zona",
+ctx:"En un grupo vecinal de Facebook circulan dos posteos. Uno dice que una industria contaminó el canal del barrio. Otro dice que todo es mentira y que «nunca pasó nada». Querés escribir un informe para tu clase.",
+msg:"",
+q:"¿Cómo avanzás con la investigación?",
+o:[
+["Busco informes de organismos públicos de control, noticias locales y testimonios de vecinos, y comparo todo.","Combinar datos oficiales, prensa y voces de la comunidad permite ver el conflicto completo. Una opinión sola nunca alcanza: cada fuente tiene un punto de vista, y compararlas te permite fundamentar tu informe."],
+["Uso el posteo que más compartidos tiene, porque seguro es el más confiable.","Que algo se comparta mucho habla de su alcance, no de su veracidad. Pensá: ¿qué datos concretos aporta ese posteo? ¿Quién lo escribe? Probá con otra opción."],
+["Dejo el tema, porque hay opiniones opuestas y no se puede saber la verdad.","Que haya versiones enfrentadas es justamente la razón para investigar. Existen informes, mediciones y registros públicos que ayudan a distinguir hechos de opiniones. ¿A quién podrías consultar? Intentá de nuevo."]],
+ok:0,
+rec:"Ampliá tu red con nodos de datos públicos: organismos de control ambiental, municipio, universidades y medios locales."},
+{t:"Caso 3: La memoria histórica de tu comunidad",
+ctx:"Tu grupo quiere reconstruir cómo cambió el barrio en las últimas décadas: cuándo llegaron los servicios, qué fábricas o sindicatos hubo, quiénes organizaron a la gente.",
+msg:"",
+q:"¿Cómo armás el relato?",
+o:[
+["Uso solo el texto de la página oficial de la municipalidad, que es más formal.","Una fuente oficial es valiosa, pero cuenta una sola mirada. Pensá en quiénes vivieron esos cambios y todavía no aparecen en ese texto. Probá con otra opción."],
+["Relevo testimonios de vecinos y trabajadores, reviso diarios y archivos locales, y reconozco a los distintos actores sociales.","La memoria comunitaria se construye con múltiples fuentes y voces: testimonios orales, archivos, prensa y registros públicos. Identificar a los actores (vecinos, sindicatos, cooperativas, el Estado) muestra que la historia tiene protagonistas diversos. Tus experiencias como adulto o adulta son un nodo clave de esta red."],
+["Le pido a una IA que escriba la historia del barrio y la copio tal cual.","Una IA puede ayudarte a organizar ideas, pero puede inventar datos sobre lugares pequeños. Un relato sobre tu comunidad necesita fuentes verificables y voces reales. Intentá de nuevo."]],
+ok:1,
+rec:"Fortalecé tu red con nodos humanos: familiares, vecinos, sindicatos, bibliotecas populares y archivos históricos."}];
+var app=document.getElementById("app"),i=0,tries=[],tried=[],solved=false;
+function bar(){var h='<div class="bar" aria-hidden="true">';for(var k=0;k<3;k++)h+='<span class="'+(k<i||(k===i&&solved)?'on':'')+'"></span>';return h+'</div>'}
+function welcome(){
+app.innerHTML='<h1>Simulador Cívico: Indagación Social y Verificación en Redes</h1>'+
+'<div class="card"><p>Hoy la información llega por el celular, y no siempre es verdadera. Ser ciudadano o ciudadana digital es saber buscar, contrastar y decidir con criterio.</p>'+
+'<p>Tu <b>Red Personal de Aprendizaje (PLN)</b> es el conjunto de personas, organismos, archivos y medios con los que aprendés. En este simulador la vas a poner en práctica.</p></div>'+
+'<div class="card"><h2>Cómo funciona</h2><ul><li>Vas a resolver 3 casos. En cada uno elegís una de tres opciones.</li><li>Si la opción no es la más sólida, recibís una pista y podés volver a intentar.</li><li>No hay notas ni puntos que se pierdan. Se aprende probando.</li></ul></div>'+
+'<button class="btn" id="go">Comenzar la simulación</button>';
+document.getElementById("go").onclick=function(){i=0;tries=[0,0,0];tried=[];solved=false;showCase()}}
+function showCase(){
+var c=CASES[i];
+var h=bar()+'<div class="card"><h2>'+c.t+'</h2><p>'+c.ctx+'</p>'+(c.msg?'<p class="msg">'+c.msg+'</p>':'')+'<p><b>'+c.q+'</b></p>';
+c.o.forEach(function(o,k){var bad=tried.indexOf(k)>-1,good=solved&&k===c.ok;
+h+='<button class="opt'+(bad?' bad':'')+(good?' good':'')+'" data-k="'+k+'"'+((bad||solved)?' disabled':'')+'>'+String.fromCharCode(65+k)+'. '+o[0]+'</button>'});
+h+='</div><div id="fb">';
+if(solved)h+=fbOk(c);else if(tried.length)h+=fbHint(c,tried[tried.length-1]);
+h+='</div>';
+app.innerHTML=h;
+Array.prototype.forEach.call(app.querySelectorAll(".opt"),function(b){b.onclick=function(){pick(+b.getAttribute("data-k"))}});
+var n=document.getElementById("next");if(n)n.onclick=next}
+function fbHint(c,k){return '<div class="fb hint"><b>Una pista para reflexionar</b>'+c.o[k][1]+'</div>'}
+function fbOk(c){return '<div class="fb ok"><b>¡Muy buena decisión!</b>'+c.o[c.ok][1]+'</div><button class="btn alt" id="next">'+(i<2?'Siguiente caso':'Ver mi tablero')+'</button>'}
+function pick(k){var c=CASES[i];tries[i]++;
+if(k===c.ok)solved=true;else tried.push(k);
+showCase();var f=document.getElementById("fb");if(f&&f.scrollIntoView)f.scrollIntoView({block:"nearest"})}
+function next(){if(i<2){i++;tried=[];solved=false;showCase();window.scrollTo(0,0)}else final()}
+function final(){
+var h='<h1>Tu tablero de desempeño formativo</h1><div class="card"><h2>Tu recorrido</h2>';
+CASES.forEach(function(c,k){h+='<div class="res"><span>'+c.t.split(":")[0]+': '+c.t.split(":")[1]+'</span><span><b>'+(tries[k]===1?'A la primera':tries[k]+' intentos')+'</b></span></div>'});
+h+='<p><small>Reintentar no resta: cada intento es parte del aprendizaje.</small></p></div>';
+h+='<div class="card"><h2>Recomendaciones para tu Red Personal de Aprendizaje</h2><ul>';
+CASES.forEach(function(c,k){h+='<li>'+c.rec+'</li>'});
+h+='</ul><p>Una buena red mezcla personas y fuentes: compañeros de curso, docentes, organismos públicos, archivos y medios confiables. Cuantos más nodos distintos, más sólida tu mirada crítica.</p></div>';
+h+='<button class="btn" id="again">Reiniciar la simulación</button>';
+app.innerHTML=h;window.scrollTo(0,0);
+document.getElementById("again").onclick=welcome}
+welcome();
+</script>
+</body>
+</html>
